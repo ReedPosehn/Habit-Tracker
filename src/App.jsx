@@ -310,6 +310,8 @@ export default function HabitTracker() {
   const [runningTimers, setRunningTimers] = useState({});
   const [showTests, setShowTests] = useState(false);
   const [, setTick] = useState(0);
+  const [dragHabitId, setDragHabitId] = useState(null);
+  const [dragOverId, setDragOverId] = useState(null);
 
   useEffect(() => {
     const id = setInterval(() => setTick(t => t + 1), 1000);
@@ -393,6 +395,19 @@ export default function HabitTracker() {
     setDeleteConfirm(null);
   }
 
+  function reorderHabits(dragId, overId) {
+    if (dragId === overId) return;
+    updateHabits(prev => {
+      const arr = [...prev];
+      const fromIdx = arr.findIndex(h => h.id === dragId);
+      const toIdx = arr.findIndex(h => h.id === overId);
+      if (fromIdx === -1 || toIdx === -1) return prev;
+      const [item] = arr.splice(fromIdx, 1);
+      arr.splice(toIdx, 0, item);
+      return arr;
+    });
+  }
+
   return (
     <div style={{ minHeight:"100vh", width:"100%", background:"#0D0D0D", fontFamily:"'Bebas Neue','Arial Black',sans-serif", color:"#fff", overflowX:"hidden" }}>
       <style>{`
@@ -421,14 +436,14 @@ export default function HabitTracker() {
         .hcard:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,0,0,0.35); }
         .hcard::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.12); z-index:0; }
         .hcard > * { position:relative; z-index:1; }
-        .hcard-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+        .hcard-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-right:48px; }
         .hcard-left { display:flex; align-items:center; }
         .hcard-emoji { font-size:28px; margin-right:12px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
         .hcard-name { font-size:22px; letter-spacing:.04em; line-height:1; color:#1A1A1A; }
         .hcard-streak { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; background:rgba(0,0,0,0.12); padding:4px 10px; border-radius:100px; color:#1A1A1A; display:flex; align-items:center; gap:4px; }
         .prog-track { height:8px; background:rgba(0,0,0,0.15); border-radius:100px; overflow:hidden; margin-bottom:12px; }
         .prog-fill { height:100%; border-radius:100px; background:rgba(0,0,0,0.35); transition:width .4s ease; }
-        .hcard-bottom { display:flex; align-items:center; justify-content:space-between; }
+        .hcard-bottom { display:flex; align-items:center; justify-content:space-between; padding-right:40px; }
         .hcard-label { font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; color:rgba(0,0,0,0.6); }
         .hcard-acts { display:flex; gap:8px; align-items:center; }
         .act-btn { width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,0.12); border:none; color:#1A1A1A; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s; }
@@ -440,6 +455,11 @@ export default function HabitTracker() {
         .done-tag { position:absolute; top:14px; right:56px; background:rgba(0,0,0,0.15); border-radius:100px; padding:3px 10px; font-family:'DM Sans',sans-serif; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:rgba(0,0,0,0.55); z-index:2; }
         .edit-btn { position:absolute; top:14px; right:14px; background:rgba(0,0,0,0.1); border:none; border-radius:8px; padding:4px 10px; font-family:'DM Sans',sans-serif; font-size:11px; font-weight:600; color:rgba(0,0,0,0.5); cursor:pointer; z-index:2; transition:background .15s; }
         .edit-btn:hover { background:rgba(0,0,0,0.2); }
+        .drag-handle { position:absolute; bottom:14px; right:14px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.12); display:flex; align-items:center; justify-content:center; font-size:16px; color:rgba(0,0,0,0.4); cursor:grab; z-index:2; transition:background .15s; user-select:none; }
+        .drag-handle:hover { background:rgba(0,0,0,0.22); color:rgba(0,0,0,0.65); }
+        .drag-handle:active { cursor:grabbing; }
+        .hcard.dragging { opacity:0.45; transform:scale(0.98); }
+        .hcard.drag-over { outline:2.5px dashed rgba(0,0,0,0.35); outline-offset:-3px; transform:translateY(-3px); box-shadow:0 10px 32px rgba(0,0,0,0.4); }
         .fab { position:fixed; bottom:28px; right:24px; width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,#FF4D00,#FF2D78); border:none; color:#fff; font-size:28px; cursor:pointer; box-shadow:0 6px 24px rgba(255,77,0,0.5); display:flex; align-items:center; justify-content:center; transition:transform .25s, box-shadow .25s; z-index:100; }
         .fab:hover { transform:scale(1.1) rotate(90deg); box-shadow:0 8px 32px rgba(255,77,0,0.7); }
         .test-btn { position:fixed; bottom:28px; left:24px; height:44px; padding:0 20px; border-radius:100px; background:#1E1E22; border:1.5px solid rgba(255,255,255,0.12); color:rgba(255,255,255,0.55); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all .2s; z-index:100; }
@@ -539,9 +559,17 @@ export default function HabitTracker() {
                 const isRunning = !!runningTimers[habit.id];
                 const timerSec = habit.type === "timer" ? getTimerSeconds(habit) : 0;
                 return (
-                  <div key={habit.id} className="hcard" style={{ background:`linear-gradient(135deg,${color.bg},${color.light})` }}>
+                  <div key={habit.id} className={`hcard${dragOverId === habit.id && dragHabitId !== habit.id ? " drag-over" : ""}${dragHabitId === habit.id ? " dragging" : ""}`}
+                    style={{ background:`linear-gradient(135deg,${color.bg},${color.light})` }}
+                    draggable
+                    onDragStart={e => { setDragHabitId(habit.id); e.dataTransfer.effectAllowed = "move"; }}
+                    onDragEnd={() => { if (dragHabitId && dragOverId) reorderHabits(dragHabitId, dragOverId); setDragHabitId(null); setDragOverId(null); }}
+                    onDragOver={e => { e.preventDefault(); setDragOverId(habit.id); }}
+                    onDragEnter={e => { e.preventDefault(); setDragOverId(habit.id); }}
+                  >
                     {done && <div className="done-tag">✓ Done</div>}
                     <button className="edit-btn" onClick={() => setModal({ mode:"edit", habit })}>✏️</button>
+                    <div className="drag-handle" title="Drag to reorder">⠿</div>
                     <div className="hcard-top">
                       <div className="hcard-left">
                         <span className="hcard-emoji">{habit.emoji}</span>

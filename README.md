@@ -14,6 +14,7 @@ A bold, colorful habit tracking web app built with React and Vite. Track daily c
 - **Persistent storage** — data survives page refreshes and browser closes via localStorage
 - **Add, edit, delete** — full habit management with emoji picker and goal configuration
 - **Live timer** — real-time countdown display for timed habits
+- **Drag-to-reorder** — grab the ⠿ handle on any habit card to drag it into a new position; order is saved automatically
 - **Rainbow pastel color palette** — each habit gets a distinct color, infinite dynamic colors for additional habits
 - **Built-in test suite** — tap "🧪 Test App" to run 28+ isolated logic tests without touching real data
 - **Environment-aware storage** — automatically uses Claude's `window.storage` in artifact mode, falls back to `localStorage` in production
@@ -113,6 +114,20 @@ The app includes a built-in test suite that runs entirely in-memory against isol
 To run tests: tap the **🧪 Test App** button in the bottom-left corner of the app.
 
 Tests cover: streak calculation, best streak logic, count habit increment/decrement, timer accumulation, check-in toggling, habit creation structure, color generation, time formatting, storage isolation, week generation, and deletion logic.
+
+---
+
+## 🗺️ Roadmap
+
+Features identified for future development:
+
+1. **Notes/journal on completions** — add a short text note when completing a habit each day
+2. **Habit archiving** — pause a habit without deleting its history
+3. **Weekly/monthly history view** — extend the progress tab beyond 7 days
+4. **Week bar improvement** — show a per-day completion ratio in the header instead of a binary dot
+5. **Completion celebration** — animation or confetti when all habits are done for the day
+6. **Retroactive timer entry** — manually log time for timer habits if the timer wasn't running
+7. **Expanded emoji picker** — more emojis or freeform input beyond the current 20
 
 ---
 

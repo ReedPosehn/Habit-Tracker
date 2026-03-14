@@ -96,6 +96,33 @@ The storage key is `habits_v2`. Do not change this key — it would orphan exist
 - Dark background throughout: `#0D0D0D`
 - Card backgrounds: `#1A1A1A` for dark cards, gradient for habit cards
 - **Do not add external CSS files or CSS modules** — keep styles co-located
+- `.hcard-top` has `padding-right: 48px` and `.hcard-bottom` has `padding-right: 40px` to keep content clear of the absolute-positioned edit button and drag handle
+
+---
+
+## Implemented Features
+
+- **Three habit types** — check-in, count, timer
+- **Streak tracking** — current and best streak per habit
+- **7-day progress view** — color-coded per habit
+- **Persistent storage** — environment-aware adapter (Claude / localStorage)
+- **Add, edit, delete habits** — full modal flow
+- **Live timer** — real-time countdown for timer habits
+- **Drag-to-reorder** — grab handle (⠿) on each habit card; uses native HTML5 DnD, `reorderHabits()` splices the array immutably and auto-saves
+
+---
+
+## Roadmap / Next Steps
+
+These features have been identified as good candidates for future work, in rough priority order:
+
+1. **Notes/journal on completions** — allow adding a short text note when completing a habit each day
+2. **Habit archiving** — pause a habit without deleting its history
+3. **Weekly/monthly history view** — extend the progress tab beyond 7 days
+4. **Week bar improvement** — show a completion ratio in the header bar instead of a binary any/none dot
+5. **Completion celebration** — a payoff moment (animation/confetti) when all habits are done for the day
+6. **Retroactive timer entry** — manually log time for timer habits if the timer wasn't running
+7. **Expanded emoji picker** — more emojis or freeform input beyond the current 20
 
 ---
 
@@ -117,6 +144,7 @@ There is a built-in test suite accessible via the **🧪 Test App** button (bott
 - **No React Router** — single page, tab switching is handled with a `activeTab` state string
 - **Streak calculated on the fly** — not stored, always derived from `history` object
 - **`habits_v2` storage key** — the `v2` suffix was added after a schema change; do not bump again without a migration plan
+- **Drag-and-drop uses HTML5 native API** — no external DnD library; `dragHabitId` + `dragOverId` state track the operation, `reorderHabits()` splices the array immutably. Do not replace with a library without discussion.
 
 ---
 
